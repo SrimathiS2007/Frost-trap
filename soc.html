@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FROST TRAP — SOC Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="soc-body">
+  <div class="soc-shell">
+    <header class="soc-topbar">
+      <div class="soc-brand">
+        <div class="soc-shield" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M18 3L5 8.5v9.2c0 8.1 5.5 13.7 13 15.8 7.5-2.1 13-7.7 13-15.8V8.5L18 3Z" fill="#0B192C" stroke="#22D3EE" stroke-width="1.8" />
+            <path d="M18 9v17M11.5 13.5l13 7.5M24.5 13.5l-13 7.5" stroke="#38BDF8" stroke-width="1.4" stroke-linecap="round" />
+            <circle cx="18" cy="17.2" r="2.2" fill="#22D3EE" />
+          </svg>
+        </div>
+        <div>
+          <div class="soc-title">FROST TRAP</div>
+          <div class="soc-subtitle">SOC COMMAND CENTER</div>
+        </div>
+      </div>
+
+      <div class="soc-kpis">
+        <div class="kpi-box">
+          <span class="kpi-label">TOTAL REQUESTS</span>
+          <span class="kpi-val kpi-cyan" id="kpiTotalRequests">0</span>
+        </div>
+        <div class="kpi-box kpi-box-red">
+          <span class="kpi-label">ATTACKS TRAPPED</span>
+          <span class="kpi-val kpi-red" id="kpiTrappedThreats">0</span>
+        </div>
+        <div class="kpi-box kpi-box-amber">
+          <span class="kpi-label">SNS EMAILS SENT</span>
+          <span class="kpi-val kpi-amber" id="kpiSnsAlerts">0</span>
+        </div>
+      </div>
+
+      <div class="soc-status-group">
+        <span class="mode-pill" id="connectionModePill">MODE: LOCAL DEMO</span>
+        <span class="armed-pill">
+          <span class="armed-dot"></span>
+          SYSTEM: ARMED
+        </span>
+        <a href="index.html" class="soc-back-link">&larr; Train Tracker</a>
+      </div>
+    </header>
+
+    <main class="soc-grid">
+      <aside class="soc-panel log-panel">
+        <div class="panel-header">
+          <span class="panel-title">LIVE TRAFFIC LOG</span>
+          <span class="panel-live-tag">REAL-TIME</span>
+        </div>
+        <div class="terminal-feed" id="terminalFeed" aria-live="polite"></div>
+        <div class="log-legend">
+          <div class="legend-item">
+            <span class="legend-line legend-cyan"></span>
+            <span>Normal Passenger (0 Emails)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-line legend-red"></span>
+            <span>Trapped Bot / Hacker (1 Email)</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="soc-map-stage">
+        <div class="map-grid-bg" aria-hidden="true"></div>
+
+        <div class="map-canvas-wrap" id="mapContainer">
+          <svg class="india-svg" viewBox="0 0 600 660" preserveAspectRatio="xMidYMid meet" aria-label="India Threat Map">
+            <defs>
+              <radialGradient id="indiaGlow" cx="50%" cy="46%" r="50%">
+                <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#06090F" stop-opacity="0.02" />
+              </radialGradient>
+              <filter id="neonBlue" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <path
+              id="indiaOutline"
+              d="M236,36 L264,26 L292,40 L312,68 L296,94 L318,120 L306,144 L344,168 L382,190 L424,198 L452,188 L472,172 L494,174 L518,158 L544,172 L538,200 L516,220 L522,254 L502,272 L486,258 L466,248 L454,230 L428,236 L414,262 L430,294 L412,326 L380,352 L348,386 L316,422 L292,462 L274,504 L264,552 L242,592 L222,616 L204,588 L190,542 L174,492 L162,442 L146,396 L128,358 L98,342 L74,316 L84,290 L114,280 L100,256 L116,226 L142,196 L166,164 L194,142 L206,112 L198,84 L216,56 Z"
+              fill="url(#indiaGlow)"
+              stroke="#22D3EE"
+              stroke-opacity="0.48"
+              stroke-width="1.8"
+              filter="url(#neonBlue)"
+            />
+
+            <g stroke="#1E3A5F" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.55">
+              <line x1="226" y1="168" x2="236" y2="206" />
+              <line x1="236" y1="206" x2="246" y2="288" />
+              <line x1="246" y1="288" x2="156" y2="386" />
+              <line x1="246" y1="288" x2="236" y2="492" />
+              <line x1="226" y1="168" x2="404" y2="296" />
+              <line x1="404" y1="296" x2="264" y2="406" />
+              <line x1="264" y1="406" x2="292" y2="516" />
+              <line x1="292" y1="516" x2="236" y2="492" />
+              <line x1="226" y1="168" x2="478" y2="212" />
+            </g>
+          </svg>
+
+          <canvas id="threatMapCanvas"></canvas>
+          <div class="map-node-labels" id="mapNodeLabels"></div>
+        </div>
+
+        <div class="threat-card" id="threatIntelCard">
+          <div class="threat-card-head">
+            <span class="threat-pulse"></span>
+            THREAT INTELLIGENCE
+          </div>
+          <div class="threat-card-body">
+            <div class="threat-row">
+              <span class="threat-key">ATTACK TYPE:</span>
+              <span class="threat-val threat-highlight" id="tiAttackType">No threats yet</span>
+            </div>
+            <div class="threat-row">
+              <span class="threat-key">SOURCE:</span>
+              <span class="threat-val" id="tiSource">--</span>
+            </div>
+            <div class="threat-row">
+              <span class="threat-key">TARGET PATH:</span>
+              <span class="threat-val mono-sm" id="tiTarget">--</span>
+            </div>
+            <div class="threat-row">
+              <span class="threat-key">FAKE BAIT SENT:</span>
+              <span class="threat-val" id="tiDecoy">--</span>
+            </div>
+            <div class="threat-row">
+              <span class="threat-key">EMAIL ALERT:</span>
+              <span class="threat-val threat-sns" id="tiSnsStatus">--</span>
+            </div>
+          </div>
+          <button type="button" class="bait-preview-btn" id="viewBaitBtn">
+            See Fake Data Sent to Hacker
+          </button>
+        </div>
+
+        <div class="soc-controls-dock">
+          <div class="dock-title">TEST CONTROLS</div>
+          <div class="dock-buttons">
+            <button type="button" class="sim-btn sim-btn-safe" id="btnSimulateRush">
+              SIMULATE PASSENGER RUSH
+            </button>
+            <button type="button" class="sim-btn sim-btn-trap" id="btnSimulateBot">
+              SIMULATE BOT RECON
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="soc-modal-backdrop hidden" id="baitModal">
+    <div class="soc-modal">
+      <div class="soc-modal-head">
+        <span>FAKE DATA SENT TO FOOL THE BOT</span>
+        <button type="button" id="closeBaitModal">&times;</button>
+      </div>
+      <p class="soc-modal-note">
+        Instead of blocking the bot with "Attack Detected", Frost Trap sends fake data so the bot wastes time while AWS saves the attack and emails you.
+      </p>
+      <pre class="soc-code-block" id="baitJsonPreview"></pre>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="soc.js"></script>
+</body>
+</html>

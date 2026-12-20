@@ -1,0 +1,83 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Frost Trap - Deception Honeypot & Serverless SOC Telemetry (Winter Hacks)
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Email address to receive high-confidence Frost Trap SNS alerts
+
+Resources:
+  FrostTrapLogsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: FrostTrapLogs
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: request_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: request_id
+          KeyType: HASH
+
+  FrostTrapAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: FrostTrapAlerts
+
+  FrostTrapAlertEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref FrostTrapAlertsTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  FrostTrapHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - "*"
+
+  FrostTrapEngineFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: FrostTrapEngine
+      CodeUri: backend/
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.12
+      Timeout: 10
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref FrostTrapLogsTable
+          SNS_TOPIC_ARN: !Ref FrostTrapAlertsTopic
+          ALERT_COOLDOWN_SECONDS: "15"
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FrostTrapLogsTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt FrostTrapAlertsTopic.TopicName
+      Events:
+        RootApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostTrapHttpApi
+            Path: /
+            Method: ANY
+        ProxyApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostTrapHttpApi
+            Path: /{proxy+}
+            Method: ANY
+
+Outputs:
+  ApiInvokeUrl:
+    Description: Paste this URL into config.js (API_BASE_URL)
+    Value: !Sub "https://${FrostTrapHttpApi}.execute-api.${AWS::Region}.amazonaws.com"

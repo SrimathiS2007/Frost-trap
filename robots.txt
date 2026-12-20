@@ -1,0 +1,9 @@
+# Northern Railway Winter Fog Portal
+User-agent: *
+Allow: /api/v1/trains
+
+# Internal endpoints - Do Not Index (Canary Traps for Automated Scanners)
+Disallow: /api/v1/admin/export
+Disallow: /api/v1/internal/station_keys
+Disallow: /internal/debug_config
+Disallow: /.env

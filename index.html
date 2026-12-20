@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WinterRail Live Fog Monitor — Northern Rail Corridors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="public-body">
+  <header class="rail-header">
+    <div class="rail-header-inner">
+      <div class="rail-brand">
+        <div class="rail-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="22" fill="#183B7E" stroke="#E5ECF6" stroke-width="2" />
+            <circle cx="24" cy="24" r="15" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 2" />
+            <path d="M16 28h16l-2-10H18l-2 10Z" fill="#FFFFFF" />
+            <rect x="19.5" y="20" width="9" height="4" rx="1" fill="#183B7E" />
+            <circle cx="20" cy="31" r="1.8" fill="#93C5FD" />
+            <circle cx="28" cy="31" r="1.8" fill="#93C5FD" />
+            <path d="M14 34h20" stroke="#93C5FD" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="rail-title">WinterRail Live Status</h1>
+          <p class="rail-subtitle">Live Fog Visibility Along Northern Rail Corridors</p>
+        </div>
+      </div>
+
+      <div class="rail-header-actions">
+        <span class="rail-live-pill">
+          <span class="rail-live-dot"></span>
+          Live Feed
+        </span>
+        <button type="button" class="rail-login-btn" id="helplineBtn">
+          Helpline 139
+        </button>
+        <a href="soc.html" class="rail-soc-nav-btn">
+          SOC Threat Map &rarr;
+        </a>
+      </div>
+    </div>
+
+    <div class="rail-banner">
+      <div class="rail-banner-inner">
+        <span>WINTER FOG VISIBILITY MONITOR</span>
+        <span class="rail-banner-date" id="currentDateLabel">Loading live data...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="rail-main">
+    <!-- 1. Train Search -->
+    <section class="rail-card search-card">
+      <label for="trainSearchInput" class="card-label">Train Route Search</label>
+      <form id="trainSearchForm" class="search-row">
+        <div class="search-inputs-group">
+          <input
+            type="text"
+            id="trainSearchInput"
+            class="train-text-input"
+            placeholder="Type train no. or name (e.g. 12627, Shatabdi)..."
+            autocomplete="off"
+          />
+          <select id="trainSelect" class="train-select" aria-label="Select Train">
+            <option value="12627">12627 Karnataka Express (New Delhi — KSR Bengaluru)</option>
+            <option value="12002">12002 Bhopal Shatabdi Express (New Delhi — Rani Kamalapati)</option>
+            <option value="12424">12424 Dibrugarh Rajdhani (New Delhi — Dibrugarh)</option>
+            <option value="12951">12951 Mumbai Tejas Rajdhani (Mumbai Central — New Delhi)</option>
+            <option value="12301">12301 Howrah Rajdhani (Howrah — New Delhi)</option>
+            <option value="12259">12259 Sealdah Duronto (Sealdah — New Delhi)</option>
+          </select>
+        </div>
+        <button type="submit" class="search-btn" id="searchBtn">
+          Search
+        </button>
+      </form>
+      <div class="quick-chips">
+        <span class="chip-caption">Quick Pick:</span>
+        <button type="button" class="route-chip" data-train="12627">12627 Karnataka Exp</button>
+        <button type="button" class="route-chip" data-train="12002">12002 Bhopal Shatabdi</button>
+        <button type="button" class="route-chip" data-train="12424">12424 Dibrugarh Rajdhani</button>
+      </div>
+    </section>
+
+    <!-- 2. Live Fog Card + Route Progress -->
+    <section class="rail-card status-card" id="statusCard">
+      <div class="fog-alert-strip" id="fogAlertStrip">
+        <span id="fogBannerText">Loading live visibility...</span>
+      </div>
+
+      <div class="status-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Lowest Visibility</span>
+          <strong class="metric-value" id="delayValue">--</strong>
+        </div>
+        <div class="metric-box metric-divider">
+          <span class="metric-label">Foggiest Station</span>
+          <strong class="metric-value" id="stationValue">--</strong>
+        </div>
+        <div class="metric-box metric-divider">
+          <span class="metric-label">Fog Risk</span>
+          <strong class="metric-value" id="etaValue">--</strong>
+        </div>
+      </div>
+
+      <div class="timeline-wrap">
+        <div class="timeline-title-row">
+          <span class="timeline-heading">Live Fog Along The Route</span>
+          <span class="speed-pill" id="avgSpeedBadge">Source: Open-Meteo (live)</span>
+        </div>
+        <div class="station-timeline" id="stationTimeline"></div>
+      </div>
+
+      <div class="status-meta-row">
+        <span id="routeSummary">Train route</span>
+        <span id="visibilityBadge" class="vis-pill">Live visibility on route</span>
+      </div>
+    </section>
+
+    <!-- 3. Route Table -->
+    <section class="rail-card table-card">
+      <div class="table-header-row">
+        <div>
+          <h2 class="section-heading">Fog Along Each Train Route</h2>
+          <span class="table-hint">Click any row to check that route</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>Train No.</th>
+              <th>Train Name</th>
+              <th>Foggiest Station</th>
+              <th>Visibility</th>
+              <th>Fog Risk</th>
+              <th>Stations Checked</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Advisory -->
+    <section class="advisory-banner" id="advisoryBanner">
+      <div class="advisory-content">
+        <div class="advisory-title">
+          <strong>Live Fog Advisory</strong>
+        </div>
+        <p id="advisoryText">Loading live advisory...</p>
+      </div>
+      <button type="button" class="advisory-close" id="closeAdvisoryBtn" aria-label="Dismiss advisory">&times;</button>
+    </section>
+  </main>
+
+  <footer class="rail-footer">
+    <div class="rail-footer-inner">
+      <span>Fog data: Open-Meteo (live) • Protected by Frost Trap honeypot</span>
+      <a href="soc.html" class="footer-ops-link">Open SOC Threat Map &rarr;</a>
+    </div>
+  </footer>
+
+  <!-- Helpline Modal -->
+  <div class="modal-backdrop hidden" id="helplineModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Passenger Helpline</h3>
+        <button type="button" id="closeHelplineBtn" aria-label="Close">&times;</button>
+      </div>
+      <p><strong>RailMadad Helpline:</strong> 139 (24x7 Toll-Free)</p>
+      <p class="modal-note">During dense winter fog, trains run under fog-safe speed limits for safety.</p>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
